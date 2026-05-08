@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { Bell, X, CheckCircle, Loader2 } from 'lucide-react';
+import { Bell, X, CheckCircle } from 'lucide-react';
+import Button from './Button';
+import { API_BASE } from '../constants/api';
 
 const AlertModal = ({ product, platform, onClose }) => {
   const [email, setEmail] = useState('');
@@ -16,17 +18,17 @@ const AlertModal = ({ product, platform, onClose }) => {
     setLoading(true);
     setError(null);
     try {
-      await axios.post('http://localhost:5000/api/alerts', {
+      await axios.post(`${API_BASE}/api/alerts`, {
         email,
         asin_or_id: platform === 'amazon' ? product.asin : product.id,
         productName: product.title,
         platform,
         targetPrice: parseFloat(targetPrice),
-        currentPrice: parseFloat(currentPrice)
+        currentPrice: parseFloat(currentPrice),
       });
       setSuccess(true);
       setTimeout(onClose, 3000);
-    } catch (err) {
+    } catch {
       setError('Failed to set alert. Please try again.');
     } finally {
       setLoading(false);
@@ -34,65 +36,81 @@ const AlertModal = ({ product, platform, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-      <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors">
-          <X className="w-6 h-6" />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="bg-white w-full max-w-md rounded-2xl p-8 shadow-2xl relative border border-slate-200">
+        {/* Close */}
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 text-slate-400 hover:text-black transition-colors"
+        >
+          <X className="w-5 h-5" />
         </button>
 
         {success ? (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-10 h-10" />
+          <div className="text-center py-10">
+            <div className="w-16 h-16 bg-[#c1fbd4] rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-8 h-8 text-black" />
             </div>
-            <h3 className="text-2xl font-bold mb-2">Alert Set!</h3>
-            <p className="text-slate-400">We'll email you at {email} when the price drops below ₹{targetPrice}.</p>
+            <h3 className="text-2xl font-[500] text-black mb-2">Alert Set!</h3>
+            <p className="text-slate-500 text-sm">
+              We'll email <strong>{email}</strong> when the price drops below{' '}
+              <strong>₹{parseFloat(targetPrice).toLocaleString('en-IN')}</strong>.
+            </p>
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-3 text-blue-400 font-bold text-sm mb-6 uppercase tracking-wider">
-              <Bell className="w-5 h-5" /> Set Price Alert
+            <div className="flex items-center gap-2 text-[12px] font-medium tracking-[0.72px] uppercase text-slate-500 mb-6">
+              <Bell className="w-4 h-4" /> Price Alert
             </div>
-            
-            <h3 className="text-xl font-bold mb-6 line-clamp-2">{product.title}</h3>
-            
-            <form onSubmit={handleSubmit} className="space-y-6">
+
+            <h3 className="text-xl font-[500] text-black mb-6 line-clamp-2 leading-snug">
+              {product.title}
+            </h3>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Email */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Your Email</label>
-                <input 
-                  type="email" 
+                <label className="block text-[12px] font-medium tracking-[0.72px] uppercase text-slate-400 mb-2">
+                  Your Email
+                </label>
+                <input
+                  type="email"
                   required
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-slate-800/50 border border-slate-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white outline-none transition-all"
+                  className="w-full bg-slate-50 border border-slate-200 focus:border-black rounded-xl px-4 py-3 text-black outline-none transition-all"
                 />
               </div>
-              
+
+              {/* Target Price */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Target Price (Current: ₹{currentPrice.toLocaleString('en-IN')})</label>
+                <label className="block text-[12px] font-medium tracking-[0.72px] uppercase text-slate-400 mb-2">
+                  Target Price (Current: ₹{currentPrice?.toLocaleString('en-IN')})
+                </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">₹</span>
-                  <input 
-                    type="number" 
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-medium">₹</span>
+                  <input
+                    type="number"
                     required
                     placeholder="Enter target price"
                     value={targetPrice}
                     onChange={(e) => setTargetPrice(e.target.value)}
-                    className="w-full bg-slate-800/50 border border-slate-700 focus:border-blue-500 rounded-xl pl-8 pr-4 py-3 text-white outline-none transition-all"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-black rounded-xl pl-8 pr-4 py-3 text-black outline-none transition-all"
                   />
                 </div>
               </div>
 
-              {error && <p className="text-red-400 text-sm">{error}</p>}
+              {error && <p className="text-red-500 text-sm">{error}</p>}
 
-              <button 
-                type="submit" 
-                disabled={loading}
-                className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+              <Button
+                type="submit"
+                variant="primary"
+                loading={loading}
+                className="w-full py-4"
               >
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Activate Tracker'}
-              </button>
+                Activate Tracker
+              </Button>
             </form>
           </>
         )}
