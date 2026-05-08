@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-aloe: #c1fbd4;
+  --color-pistachio: #d4f9e0;
+  --color-cream: #fbfbf5;
+  --color-night: #000000;
+  --color-night-elevated: #0a0a0a;
+  --color-ink: #000000;
+  --color-amazon: #FF9900;
+  --color-flipkart: #2874F0;
+  
+  --font-display: "NeueHaasGrotesk Display", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --shadow-shopify: 0 8px 8px rgba(0,0,0,0.05), 0 4px 4px rgba(0,0,0,0.05), 0 2px 2px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.05);
+}
+
+:root {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-night);
+  color: white;
+  transition: background-color 0.5s ease;
+}
+
+/* Shopifi Utility Classes */
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pill-button {
+  @apply rounded-full px-6 py-3 font-medium transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer;
+}
+
+.pill-button-primary {
+  @apply bg-black text-white border border-black hover:bg-zinc-800;
+}
+
+.pill-button-outline-dark {
+  @apply bg-transparent text-white border-2 border-white hover:bg-white hover:text-black;
+}
+
+.pill-button-aloe {
+  @apply bg-aloe text-black border border-aloe hover:bg-[#a8f9c2];
+}
+
+.card-transactional {
+  @apply bg-white rounded-xl p-8 shadow-shopify border border-[#e4e4e7] text-black;
+}
+
+/* Transitions for track flipping */
+.track-flip {
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
